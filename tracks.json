@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-11T00:29:52.586Z",
+  "source": "folder-scan",
+  "styles": [
+    {
+      "id": "country",
+      "label": "Country",
+      "count": 1
+    },
+    {
+      "id": "originals",
+      "label": "Originals",
+      "count": 3
+    }
+  ],
+  "tracks": [
+    {
+      "id": "country-full-stack-cowboy",
+      "title": "Full Stack Cowboy",
+      "artist": "Music Machine",
+      "style": "country",
+      "styleLabel": "Country",
+      "type": "html",
+      "src": "tracks/country/Full Stack Cowboy.html",
+      "audioSrc": null,
+      "lrcSrc": null,
+      "bpm": null,
+      "tags": [
+        "country",
+        "html"
+      ],
+      "sizeBytes": 8241103
+    },
+    {
+      "id": "originals-finally-it-s-friday-can-t-believe-it",
+      "title": "Finally It's Friday, Can't Believe It!",
+      "artist": "Music Machine",
+      "style": "originals",
+      "styleLabel": "Originals",
+      "type": "mp3",
+      "src": "tracks/originals/Finally It's Friday, Can't Believe It!.m4a",
+      "audioSrc": "tracks/originals/Finally It's Friday, Can't Believe It!.m4a",
+      "lrcSrc": null,
+      "bpm": null,
+      "tags": [
+        "originals",
+        "mp3"
+      ],
+      "sizeBytes": 3392147
+    },
+    {
+      "id": "originals-head-full-of-updates",
+      "title": "Head Full Of Updates",
+      "artist": "Music Machine",
+      "style": "originals",
+      "styleLabel": "Originals",
+      "type": "mp3",
+      "src": "tracks/originals/Head Full of Updates.mp3",
+      "audioSrc": "tracks/originals/Head Full of Updates.mp3",
+      "lrcSrc": null,
+      "bpm": null,
+      "tags": [
+        "originals",
+        "mp3"
+      ],
+      "sizeBytes": 6396045
+    },
+    {
+      "id": "originals-that-meme-got-me-in-trouble",
+      "title": "That Meme Got Me In Trouble",
+      "artist": "Music Machine",
+      "style": "originals",
+      "styleLabel": "Originals",
+      "type": "mp3",
+      "src": "tracks/originals/That Meme Got Me in Trouble.mp3",
+      "audioSrc": "tracks/originals/That Meme Got Me in Trouble.mp3",
+      "lrcSrc": null,
+      "bpm": null,
+      "tags": [
+        "originals",
+        "mp3"
+      ],
+      "sizeBytes": 6380109
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music Machine // MK-I</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-box">
+      <div class="drop-icon">⬇</div>
+      <div>Suelta archivos <strong>.mp3</strong> o <strong>.html</strong> para cargarlos en la máquina</div>
+    </div>
+  </div>
+
+  <main class="chassis">
+    <!-- Top Hardware Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="led led-on" id="power-led"></span>
+        <span class="brand-name">MUSIC MACHINE</span>
+        <span class="brand-model">MK-I</span>
+        <span class="source-pill" id="source-pill">REPO: tracks/</span>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="hw-btn hw-btn-accent" for="folder-input" title="Autodescubrir MP3 y HTML desde una carpeta de tu equipo">
+          📂 Carpeta local
+        </label>
+        <input id="folder-input" type="file" webkitdirectory directory multiple hidden>
+
+        <label class="hw-btn" for="files-input" title="Cargar archivos sueltos (.mp3, .html)">
+          ＋ Archivos
+        </label>
+        <input id="files-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.html,.htm,.lrc" multiple hidden>
+
+        <button class="hw-btn" id="rescan-btn" type="button" title="Re-escanear carpeta tracks/">↻ Rescan</button>
+        <button class="hw-btn" id="crt-btn" type="button" title="Activar/desactivar scanlines CRT" aria-pressed="true">CRT</button>
+        <button class="hw-btn" id="fs-btn" type="button" title="Pantalla completa del player (F)">⛶ Fullscreen</button>
+      </div>
+    </header>
+
+    <!-- Style Selector Bank -->
+    <section class="style-bank" aria-label="Selector de estilo">
+      <div class="bank-header">
+        <span class="panel-label">STYLE BANK</span>
+        <div class="type-filter" role="group" aria-label="Filtro por tipo">
+          <button class="chip active" data-type="all" type="button">ALL</button>
+          <button class="chip" data-type="html" type="button">HTML LIVE</button>
+          <button class="chip" data-type="mp3" type="button">MP3</button>
+        </div>
+      </div>
+      <div class="style-pads" id="style-pads"></div>
+    </section>
+
+    <!-- Main Deck Grid: CRT Stage + Cartridge Rack -->
+    <section class="deck-grid">
+      <div class="stage-column">
+        <!-- Central CRT / OLED Screen -->
+        <div class="screen-bezel" id="screen-bezel">
+          <div class="screen-screws">
+            <span></span><span></span>
+          </div>
+          <div class="screen-viewport crt-enabled" id="screen-viewport">
+            <canvas id="viz-canvas" width="1280" height="720"></canvas>
+            <iframe id="html-stage" class="hidden" title="Interactive HTML Track" allow="autoplay; fullscreen"></iframe>
+
+            <div class="screen-hud">
+              <span class="hud-badge" id="hud-mode">STANDBY</span>
+              <span class="hud-badge hud-bpm hidden" id="hud-bpm"></span>
+            </div>
+
+            <button class="stage-fs-btn" id="stage-fs-btn" type="button" title="Ver player en pantalla completa (F)">⛶ Fullscreen</button>
+
+            <div class="screen-empty" id="screen-empty">
+              <div class="empty-logo">▶ READY</div>
+              <p>Elige un track del rack, selecciona un estilo o arrastra archivos <code>.mp3</code> / <code>.html</code>.</p>
+            </div>
+          </div>
+          <div class="screen-screws">
+            <span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Readout & Transport Bar -->
+        <div class="transport-panel">
+          <div class="now-playing">
+            <div class="np-meta">
+              <div class="np-title" id="np-title">Sin track seleccionado</div>
+              <div class="np-sub" id="np-sub">Selecciona un estilo o carga una carpeta local</div>
+            </div>
+            <div class="np-time" id="np-time">0:00 / 0:00</div>
+          </div>
+
+          <div class="scrub-wrap">
+            <input type="range" id="scrub" class="scrub" min="0" max="100" step="0.1" value="0" aria-label="Progreso">
+          </div>
+
+          <div class="transport-row">
+            <div class="transport-keys">
+              <button class="key-btn" id="prev-btn" type="button" title="Anterior (P)">⏮</button>
+              <button class="key-btn key-play" id="play-btn" type="button" title="Play / Pause (Space)">▶</button>
+              <button class="key-btn" id="next-btn" type="button" title="Siguiente (N)">⏭</button>
+              <button class="key-btn" id="restart-btn" type="button" title="Reiniciar (R)">↺</button>
+            </div>
+
+            <div class="mode-toggles">
+              <button class="hw-toggle" id="shuffle-btn" type="button" aria-pressed="false" title="Aleatorio">🔀 SHUF</button>
+              <button class="hw-toggle active" id="autodj-btn" type="button" aria-pressed="true" title="Siguiente automático al terminar">🔁 AUTO-DJ</button>
+              <button class="hw-toggle" id="share-track-btn" type="button" title="Compartir enlace de este track">🔗 SHARE</button>
+              <select id="viz-select" class="hw-select" title="Visualizador para MP3">
+                <option value="auto">VIZ: AUTO</option>
+                <option value="oscilloscope">VIZ: SCOPE</option>
+                <option value="bars">VIZ: SPECTRUM</option>
+                <option value="warp">VIZ: WARP</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware FX Rack (for MP3 Web Audio engine) -->
+        <div class="fx-rack" id="fx-rack">
+          <div class="fx-header">
+            <span class="panel-label">ANALOG FX ENGINE (MP3)</span>
+            <div class="vu-meter" id="vu-meter" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="fx-knobs">
+            <label class="knob-control">
+              <span class="knob-label">TONE FILTER</span>
+              <input type="range" id="fx-filter" min="-100" max="100" value="0">
+              <span class="knob-val" id="fx-filter-val">FLAT</span>
+            </label>
+            <label class="knob-control">
+              <span class="knob-label">WARMTH</span>
+              <input type="range" id="fx-drive" min="0" max="100" value="0">
+              <span class="knob-val" id="fx-drive-val">0%</span>
+            </label>
+            <label class="knob-control">
+              <span class="knob-label">TAPE SPEED</span>
+              <input type="range" id="fx-speed" min="0.75" max="1.25" step="0.01" value="1">
+              <span class="knob-val" id="fx-speed-val">1.00x</span>
+            </label>
+            <label class="knob-control">
+              <span class="knob-label">MASTER VOL</span>
+              <input type="range" id="fx-vol" min="0" max="1" step="0.01" value="0.9">
+              <span class="knob-val" id="fx-vol-val">90%</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Cartridge Track Rack -->
+      <aside class="rack-column" aria-label="Lista de canciones">
+        <div class="rack-header">
+          <span class="panel-label">CARTRIDGE RACK</span>
+          <span class="rack-count" id="rack-count">0 tracks</span>
+        </div>
+        <div class="rack-actions">
+          <button class="hw-toggle rack-share-btn" id="share-collection-btn" type="button" title="Copiar enlace de esta colección o selección">📦 Compartir colección</button>
+          <button class="hw-toggle hidden" id="clear-mix-btn" type="button" title="Limpiar selección de mix">✕ Limpiar</button>
+        </div>
+        <div class="collection-banner hidden" id="collection-banner">
+          <span id="collection-banner-text">Colección compartida</span>
+          <button class="chip" id="exit-collection-btn" type="button">Ver todos</button>
+        </div>
+        <div class="rack-search-wrap">
+          <input type="search" id="search-input" class="rack-search" placeholder="Filtrar título, artista o estilo…">
+        </div>
+        <ul class="track-list" id="track-list"></ul>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <audio id="audio-el" crossorigin="anonymous" preload="metadata"></audio>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
